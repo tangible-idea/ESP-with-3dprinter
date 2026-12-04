@@ -9,6 +9,7 @@
 
 - **투두 서포터** — 아이맥 하단 모서리에 끼우는 ESP32/OLED 클립
 - **운동 모션 센서** — 운동기구에 30×10×2mm 자석으로 붙이고 MPU6050으로 상하 움직임을 측정. 선택형 KY-035(15×19)는 내장 자석 옆에 세워 장착/분리를 판정합니다. 선택형 0.96" OLED는 뚜껑 위 보호 림에 끼우며 23.2×12.4mm 화면이 위로 보이고, MPU6050과 GPIO8/9 I2C 버스를 공유합니다. 기본 외형은 47×31×33.9mm입니다.
+- **식물관리** — Seeed XIAO 토양 수분 센서의 제조사 케이스를 불러와 뚜껑을 올리고 0.96" OLED를 추가
 
 ```
 1층 (배터리)  ─  2층 (ESP32 · 충전모듈 · OLED · USB)  ─  3층 (뚜껑 + 스위치 스탠드 + 딤섬 캐릭터)
@@ -18,19 +19,16 @@
 
 ## 실행 방법
 
-브라우저(three.js + WASM) 앱이라 **로컬 웹 서버만 있으면** 됩니다. 별도 설치·빌드가 없습니다.
+브라우저(three.js + WASM) 앱이며 **Vite**로 실행합니다. Node.js가 필요합니다.
 
 ```bash
-# 1) 프로젝트 루트에서 실행 (stl_files/ 를 읽어야 하므로 반드시 루트에서)
-cd ESP-with-3dprinter
-python3 -m http.server 8123
-
-# 2) 브라우저에서 접속
-#    http://localhost:8123/web/
+cd ESP-with-3dprinter/web
+npm install      # 최초 1회
+npm run dev      # 터미널에 표시되는 주소(기본 http://localhost:5173)로 접속
+npm run build    # 배포용 빌드 → web/dist/
 ```
 
-> Python이 없으면 아무 정적 서버나 가능합니다 — 예: `npx serve` 후 `/web/` 경로로 접속.
-> 필요한 라이브러리(three.js·manifold WASM 등)는 전부 `web/vendor/`에 포함되어 있어 **인터넷 없이도** 동작합니다.
+> Google 로그인 연동(`cloud.js`)을 쓰려면 `web/.env.example`을 `web/.env.local`로 복사해 `VITE_GOOGLE_CLIENT_ID`를 채우세요.
 
 ### 쓰는 순서
 
@@ -49,7 +47,7 @@ python3 -m http.server 8123
 
 | 경로 | 내용 |
 |---|---|
-| `web/` | **웹 컨피규레이터** (메인). `index.html` + `app.js` + `vendor/`(로컬 라이브러리) |
+| `web/` | **웹 컨피규레이터** (메인). `index.html` + `app.js` + 제품별 모듈(`todo.js`·`workout.js`·`plant.js`) + `vendor/`(manifold WASM) |
 | `generate_dimsum_clicker.py` | 파이썬 STL 생성기 (웹과 동일한 manifold 엔진, 배치 출력용) |
 | `stl_files/` | 부품 실측 STL (배터리·충전모듈·ESP32·스위치 스탠드·OLED·USB 구멍) — 케이스 절삭/배치 기준 |
 | `hardwares/` | 부품 데이터시트/사진 (핀아웃, 치수) |

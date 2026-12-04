@@ -18,3 +18,9 @@ Icon
 .com.apple.timemachine.donotpresent
 # Vite 로컬 환경변수
 .env.local
+
+# Node / Vite
+node_modules/
+
+# 슬라이서 CLI 실행 결과
+/result.json
